@@ -28,3 +28,4 @@ To be added after auth is built.
 | Date | Tool | Used for | Why |
 |------|------|----------|-----|
 | 23 Dec | Claude | Project plan, setup steps, `.gitignore`, README skeleton | Mentoring and pair programming under a tight deadline |
+| 23 Dec | Claude | Drafted and restructured project docs | To keep requirements and decisions clear |
