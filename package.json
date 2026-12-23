@@ -1,0 +1,36 @@
+{
+  "name": "tomato-live",
+  "version": "1.0.0",
+  "description": "Order dispatch and live tracking backend. Built for India AI Open, Round 2 (Software Engineer, Backend).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shresth-013/tomato-live.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Shresth-013/tomato-live/issues"
+  },
+  "homepage": "https://github.com/Shresth-013/tomato-live#readme",
+  "dependencies": {
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}
