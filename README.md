@@ -24,8 +24,3 @@ To be added after auth is built.
 | M6 | Payment webhook | Not started |
 | M7 | AI support and delay classification | Not started |
 
-## AI usage log
-| Date | Tool | Used for | Why |
-|------|------|----------|-----|
-| 23 Dec | Claude | Project plan, setup steps, `.gitignore`, README skeleton | Mentoring and pair programming under a tight deadline |
-| 23 Dec | Claude | Drafted and restructured project docs | To keep requirements and decisions clear |
