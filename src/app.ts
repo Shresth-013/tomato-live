@@ -6,6 +6,7 @@ import { registerErrorHandling } from "./errors.js";
 import { registerAuth, requireRole } from "./modules/auth/guard.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { evalRoutes } from "./modules/eval/routes.js";
+import { orderRoutes } from "./modules/orders/routes.js";
 
 export function buildApp() {
   const app = Fastify({ logger: true });
@@ -24,6 +25,7 @@ export function buildApp() {
   });
   app.register(fastifySwaggerUi, { routePrefix: "/docs" });
   app.register(authRoutes);
+  app.register(orderRoutes);
   if (process.env.EVAL_ENABLED === "true") app.register(evalRoutes);
 
   app.get("/health", async () => ({ status: "ok", uptime: process.uptime() }));
