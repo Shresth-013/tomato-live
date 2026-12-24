@@ -28,3 +28,7 @@ export const orderResponse = z.object({
   items: z.array(item),
   created_at: z.string(),
 });
+
+export const statusBody = z.object({
+  status: z.enum(["ACCEPTED", "READY", "PICKED_UP", "DELIVERED", "CANCELLED"]),
+});

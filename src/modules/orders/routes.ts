@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { db } from "../../db/client.js";
-import { orders, restaurants } from "../../db/schema.js";
+import { orders, restaurants, riders } from "../../db/schema.js";
 import { AppError } from "../../errors.js";
 import { requireRole } from "../auth/guard.js";
-import { createOrderBody, createOrderHeaders, orderParams, orderResponse } from "./schemas.js";
+import { createOrderBody, createOrderHeaders, orderParams, orderResponse, statusBody } from "./schemas.js";
+import { transitions } from "./state-machine.js";
 
 export function toOrderJson(o: typeof orders.$inferSelect) {
   return {
@@ -78,6 +79,55 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
 
       if (!order || !allowed) throw new AppError(404, "ORDER_NOT_FOUND", "Order not found");
       return toOrderJson(order);
+    },
+  );
+    app.post(
+    "/api/orders/:id/status",
+    {
+      onRequest: requireRole(),
+      schema: { security, params: orderParams, body: statusBody, response: { 200: orderResponse } },
+    },
+    async (req) => {
+      const { sub, role } = req.user;
+      const to = req.body.status;
+
+      return db.transaction(async (tx) => {
+        const [order] = await tx.select().from(orders).where(eq(orders.id, req.params.id)).for("update");
+        const owner = { customer: order?.customerId, restaurant: order?.restaurantId, rider: order?.riderId };
+
+        if (!order || (role !== "admin" && owner[role] !== sub)) {
+          throw new AppError(404, "ORDER_NOT_FOUND", "Order not found");
+        }
+        const from = transitions[to][role];
+        if (!from) throw new AppError(403, "FORBIDDEN", `Your role cannot set ${to}`);
+
+        // payment may already have accepted the order
+        if (to === "ACCEPTED" && order.status === "ACCEPTED") return toOrderJson(order);
+
+        if (!from.includes(order.status)) {
+          throw new AppError(409, "ILLEGAL_TRANSITION", `Cannot move from ${order.status} to ${to}`);
+        }
+        if (to === "ACCEPTED" && !order.paidAt) {
+          throw new AppError(409, "PAYMENT_REQUIRED", "Order is not paid yet");
+        }
+        if (to === "PICKED_UP" && !order.riderId) {
+          throw new AppError(409, "NO_RIDER", "No rider is assigned");
+        }
+
+        const [updated] = await tx
+          .update(orders)
+          .set({ status: to, updatedAt: new Date() })
+          .where(eq(orders.id, order.id))
+          .returning();
+
+        if (order.riderId && (to === "DELIVERED" || to === "CANCELLED")) {
+          await tx
+            .update(riders)
+            .set({ activeOrders: sql`${riders.activeOrders} - 1` })
+            .where(eq(riders.userId, order.riderId));
+        }
+        return toOrderJson(updated!);
+      });
     },
   );
 };
