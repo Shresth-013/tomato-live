@@ -5,6 +5,7 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fast
 import { registerErrorHandling } from "./errors.js";
 import { registerAuth, requireRole } from "./modules/auth/guard.js";
 import { authRoutes } from "./modules/auth/routes.js";
+import { evalRoutes } from "./modules/eval/routes.js";
 
 export function buildApp() {
   const app = Fastify({ logger: true });
@@ -23,6 +24,7 @@ export function buildApp() {
   });
   app.register(fastifySwaggerUi, { routePrefix: "/docs" });
   app.register(authRoutes);
+  if (process.env.EVAL_ENABLED === "true") app.register(evalRoutes);
 
   app.get("/health", async () => ({ status: "ok", uptime: process.uptime() }));
   app.get("/api/me", { onRequest: requireRole() }, async (req) => ({ id: req.user.sub, role: req.user.role }));
