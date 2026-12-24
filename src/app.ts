@@ -1,21 +1,31 @@
+import fastifySwagger from "@fastify/swagger";
+import fastifySwaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
+import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { registerErrorHandling } from "./errors.js";
 import { registerAuth, requireRole } from "./modules/auth/guard.js";
+import { authRoutes } from "./modules/auth/routes.js";
 
 export function buildApp() {
   const app = Fastify({ logger: true });
+
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
   registerErrorHandling(app);
   registerAuth(app);
 
-app.get("/api/me", { onRequest: requireRole() }, async (req) => ({
-  id: req.user.sub,
-  role: req.user.role,
-}));
+  app.register(fastifySwagger, {
+    openapi: {
+      info: { title: "Tomato Live API", version: "1.0.0" },
+      components: { securitySchemes: { bearerAuth: { type: "http", scheme: "bearer" } } },
+    },
+    transform: jsonSchemaTransform,
+  });
+  app.register(fastifySwaggerUi, { routePrefix: "/docs" });
+  app.register(authRoutes);
 
-  app.get("/health", async () => ({
-    status: "ok",
-    uptime: process.uptime(),
-  }));
+  app.get("/health", async () => ({ status: "ok", uptime: process.uptime() }));
+  app.get("/api/me", { onRequest: requireRole() }, async (req) => ({ id: req.user.sub, role: req.user.role }));
 
   return app;
 }
