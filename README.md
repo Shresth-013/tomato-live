@@ -2,7 +2,8 @@
 
 Order dispatch and live tracking backend. Built for India AI Open, Round 2 (Software Engineer, Backend).
 
-**Status:** in development. Nothing is deployed yet.
+**Status:** **Live:** https://tomato-live-rqpd.onrender.com (API docs at `/docs`)
+
 
 ## Setup
 To be added with the TypeScript scaffold.
@@ -16,11 +17,11 @@ To be added after auth is built.
 ## Feature status
 | ID | Feature | Status |
 |----|---------|--------|
-| M1 | Auth, roles, validation, error format | Not started |
-| M2 | Order state machine, idempotent creation | Not started |
+| M1 | Auth, roles, validation, error format | Partial (admin login pending)|
+| M2 | Order state machine, idempotent creation | Working on live |
 | M3 | Rider location ingestion, offline detection | Not started |
 | M4 | Dispatch and offers | Not started |
 | M5 | Live tracking and ETA | Not started |
-| M6 | Payment webhook | Not started |
+| M6 | Payment webhook | Working on live |
 | M7 | AI support and delay classification | Not started |
 
