@@ -1,4 +1,6 @@
 import { buildApp } from "./app.js";
+import { sweepOfflineRiders } from "./modules/riders/location.js";
+
 
 const app = buildApp();
 const port = Number(process.env.PORT ?? 3000);
@@ -9,3 +11,5 @@ try {
   app.log.error(err);
   process.exit(1);
 }
+
+setInterval(() => sweepOfflineRiders().catch((err) => app.log.error(err)), 5000);
