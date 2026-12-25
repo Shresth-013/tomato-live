@@ -1,5 +1,6 @@
 import { buildApp } from "./app.js";
 import { sweepOfflineRiders } from "./modules/riders/location.js";
+import { startDispatch } from "./modules/dispatch/queue.js";
 
 
 const app = buildApp();
@@ -11,5 +12,7 @@ try {
   app.log.error(err);
   process.exit(1);
 }
+
+startDispatch(app.log);
 
 setInterval(() => sweepOfflineRiders().catch((err) => app.log.error(err)), 5000);

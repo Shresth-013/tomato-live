@@ -15,6 +15,13 @@
       "when": 1798132717525,
       "tag": "0001_overrated_zeigeist",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798222252094,
+      "tag": "0002_sticky_strong_guy",
+      "breakpoints": true
     }
   ]
 }

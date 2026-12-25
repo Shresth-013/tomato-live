@@ -7,6 +7,7 @@ import { AppError } from "../../errors.js";
 import { requireRole } from "../auth/guard.js";
 import { createOrderBody, createOrderHeaders, orderParams, orderResponse, statusBody } from "./schemas.js";
 import { transitions } from "./state-machine.js";
+import { enqueueDispatch } from "../dispatch/queue.js";
 
 export function toOrderJson(o: typeof orders.$inferSelect) {
   return {
@@ -91,7 +92,7 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
       const { sub, role } = req.user;
       const to = req.body.status;
 
-      return db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
         const [order] = await tx.select().from(orders).where(eq(orders.id, req.params.id)).for("update");
         const owner = { customer: order?.customerId, restaurant: order?.restaurantId, rider: order?.riderId };
 
@@ -128,6 +129,8 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
         }
         return toOrderJson(updated!);
       });
+        if (to === "READY") await enqueueDispatch(result.id);
+      return result;
     },
   );
 };

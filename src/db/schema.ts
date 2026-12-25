@@ -60,3 +60,22 @@ export const paymentEvents = pgTable("payment_events", {
   orderId: uuid("order_id").notNull().references(() => orders.id),
   receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const offerStatus = pgEnum("offer_status", ["PENDING", "ACCEPTED", "EXPIRED"]);
+
+export const offers = pgTable(
+  "offers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id").notNull().references(() => orders.id),
+    riderId: uuid("rider_id").notNull().references(() => riders.userId),
+    status: offerStatus("status").notNull().default("PENDING"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("offers_one_pending_per_order").on(t.orderId).where(sql`${t.status} = 'PENDING'`),
+    index("offers_order_idx").on(t.orderId),
+    index("offers_rider_idx").on(t.riderId, t.status),
+  ],
+);
