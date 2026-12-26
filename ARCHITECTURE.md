@@ -151,4 +151,4 @@ Assuming 5,000 online riders pinging every 5 s, location writes are about 1,000 
 - ETA ignores roads and traffic.
 - Status events are published after the transaction commits, so a crash in between drops one event until the next change or reconnect.
 - The free web service sleeps when idle, and the free Redis is not persistent.
-- No rate limiting yet.
+- Rate limits cover only login (per email) and support (per user), and are held in memory per instance.
