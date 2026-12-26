@@ -30,7 +30,8 @@ Node.js 24, TypeScript, Fastify, Zod, Drizzle ORM, PostgreSQL (Neon), Redis, Bul
 | G1 | Integration tests for dispatch races | Done |
 | G2 | Simulator: 300 orders, 100 riders | Done |
 | Bonus | Rate limiting | Login and AI support only |
-| Bonus | Route-based batching, surge-aware assignment | Not built |
+| Bonus | Batching: same restaurant, drops within 2 km | Working, covered by a test |
+| Bonus | Surge-aware assignment | Not built |
 
 ## Test logins
 
@@ -119,5 +120,6 @@ AI tools were used throughout the development lifecycle as pair-programming and 
 | 24 Dec 2026 | Claude | Database schema design, authentication flows, order management, payment integration, and webhook implementation. | Reviewed implementation against requirements, integrated modules, and validated application behavior. |
 | 25 Dec 2026 | Claude | Rider location management, dispatch logic, smoke tests, and deployment assistance. | Ran local tests, verified API workflows, checked integration between modules, and handled deployment. |
 | 26 Dec 2026 | Claude | Dispatch and tracking improvements, AI support integration, simulator, automated test scripts, race-condition testing, CI configuration, rate limiting, and project documentation (`README.md`, `ARCHITECTURE.md`). | Executed and evaluated generated implementations, tested critical workflows, validated live deployment, and reviewed project documentation. |
+| 27 Dec 2026 | Claude | Order batching implementation, batching test cases, item-level defaults, and documentation updates. | Reviewed the batching logic, validated order grouping behavior through tests, checked item defaults, and updated the project documentation. |
 | Runtime | Gemini API | AI-powered responses through `/api/support/ask`. | Integrated the API into the application and used server-side tools to ground responses in application context. |
 

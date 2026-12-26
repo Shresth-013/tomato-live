@@ -77,6 +77,8 @@ Key constraints, enforced by the database:
 4. It creates a 30 s offer and schedules a delayed job. When that job runs, the offer is expired and the next rider is tried.
 5. A sweeper re-queues `READY` orders that have no rider, which covers "no rider nearby" and lost Redis jobs.
 
+**Batching:** a nearby rider already holding a not-yet-picked-up order from the same restaurant, with a drop within 2 km, is considered first. It changes only the order of candidates, so all locks and capacity checks still apply. It is not full route optimisation.
+
 ### Preventing double assignment
 
 | Guard | Protects against |
@@ -152,3 +154,4 @@ Assuming 5,000 online riders pinging every 5 s, location writes are about 1,000 
 - Status events are published after the transaction commits, so a crash in between drops one event until the next change or reconnect.
 - The free web service sleeps when idle, and the free Redis is not persistent.
 - Rate limits cover only login (per email) and support (per user), and are held in memory per instance.
+- A rider who goes offline after accepting keeps the order, which is not reassigned automatically.
