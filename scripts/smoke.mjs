@@ -64,4 +64,7 @@ check("illegal transition rejected", await status("ACCEPTED"), 409);
 
 const final = check("read order", await call("GET", `/api/orders/${order.id}`, { token: customer.token }), 200);
 assert.equal(final.status, "READY");
+
+check("cancel test order", await status("CANCELLED"), 200);
+
 console.log("All checks passed against", base);
