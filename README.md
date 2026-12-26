@@ -107,3 +107,17 @@ node --env-file=.env scripts/simulate.mjs       # load test
 
 The scripts need a running server. Set `BASE_URL` to target a deployment.
 
+## AI Usage & Development Transparency
+
+AI tools were used throughout the development lifecycle as pair-programming and engineering assistance tools. They accelerated implementation, documentation, testing workflows, and problem-solving. Technical direction, requirement interpretation, execution, validation, and deployment were handled through active developer oversight.
+
+### AI Usage Log
+
+| Date | Tool | Area / Tasks Assisted | Developer Contribution |
+|---|---|---|---|
+| 23 Dec 2026 | Claude | Project planning, requirement breakdown, TypeScript project scaffolding, initial setup, `.gitignore`, health-check endpoint, and documentation structure. | Defined the initial development direction, evaluated the proposed project structure, executed setup steps, and verified the initial implementation. |
+| 24 Dec 2026 | Claude | Database schema design, authentication flows, order management, payment integration, and webhook implementation. | Reviewed implementation against requirements, integrated modules, and validated application behavior. |
+| 25 Dec 2026 | Claude | Rider location management, dispatch logic, smoke tests, and deployment assistance. | Ran local tests, verified API workflows, checked integration between modules, and handled deployment. |
+| 26 Dec 2026 | Claude | Dispatch and tracking improvements, AI support integration, simulator, automated test scripts, race-condition testing, CI configuration, rate limiting, and project documentation (`README.md`, `ARCHITECTURE.md`). | Executed and evaluated generated implementations, tested critical workflows, validated live deployment, and reviewed project documentation. |
+| Runtime | Gemini API | AI-powered responses through `/api/support/ask`. | Integrated the API into the application and used server-side tools to ground responses in application context. |
+
