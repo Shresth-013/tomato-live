@@ -79,6 +79,8 @@ Key constraints, enforced by the database:
 
 **Batching:** a nearby rider already holding a not-yet-picked-up order from the same restaurant, with a drop within 2 km, is considered first. It changes only the order of candidates, so all locks and capacity checks still apply. It is not full route optimisation.
 
+**Surge:** when more than 10 `READY` orders have no rider, the search radius widens from 5 km to 8 km. This finds more candidates at the cost of longer pickups. The load test keeps riders close together, so it does not measure the effect of the wider radius.
+
 ### Preventing double assignment
 
 | Guard | Protects against |
