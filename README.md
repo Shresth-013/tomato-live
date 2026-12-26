@@ -58,7 +58,7 @@ POST /api/eval/actors
 |----------|------|------|
 | `POST /api/auth/register` | public | `{"role","email","password"}`, plus `lat`, `lng` for restaurants and `capacity` for riders |
 | `POST /api/auth/login` | public | `{"email","password"}` |
-| `POST /api/orders` (header `Idempotency-Key`) | customer | `{"restaurant_id","items":[{"name","qty","price"}],"drop":{"lat","lng"}}`, `drop` optional |
+| `POST /api/orders` (header `Idempotency-Key`) | customer | `{"restaurant_id","items":[{"name","qty","price"}],"drop":{"lat","lng"}}`, `drop` optional; item `name`, `qty` and `price` default to `item`, `1` and `0` |
 | `GET /api/orders/:id` | order participant, admin | |
 | `POST /api/orders/:id/status` | by role | `{"status":"ACCEPTED \| READY \| PICKED_UP \| DELIVERED \| CANCELLED"}` |
 | `GET /api/orders/:id/track` | order participant, admin | SSE stream |

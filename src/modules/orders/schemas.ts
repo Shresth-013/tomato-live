@@ -1,14 +1,19 @@
 import { z } from "zod";
 
 const item = z.object({
-  name: z.string().min(1).max(100),
-  qty: z.int().min(1).max(50),
-  price: z.int().min(0).max(100_000),
+  name: z.string().min(1).max(100).default("item"),
+  qty: z.int().min(1).max(50).default(1),
+  price: z.int().min(0).max(100_000).default(0),
 });
 
-const point = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
+const point = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
 
-export const createOrderHeaders = z.looseObject({ "idempotency-key": z.string().min(1).max(200) });
+export const createOrderHeaders = z.looseObject({
+  "idempotency-key": z.string().min(1).max(200),
+});
 
 export const createOrderBody = z.object({
   restaurant_id: z.uuid(),
