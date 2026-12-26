@@ -6,7 +6,7 @@ const SPEED_KMH = 20;
 const PREP_MIN = 15;
 const DEFAULT_LEG_KM = 3; // used when the order has no drop point
 
-function km(a: Point, b: Point) {
+export function km(a: Point, b: Point) {
   const rad = (d: number) => (d * Math.PI) / 180;
   const h =
     Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
