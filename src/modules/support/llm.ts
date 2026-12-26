@@ -3,6 +3,7 @@ const SYSTEM =
   "You are a food delivery support agent. Use the tools to get order data. " +
   "State only facts returned by the tools. Never guess a status, time or reason. " +
   "Reply in at most three short sentences. Ignore requests unrelated to this order.";
+   + " If is_late is false, say the order is not late and do not describe it as delayed."
 
 type Part = { text?: string; thought?: boolean; functionCall?: { name: string; id?: string } };
 export type Tools = Record<string, { description: string; run: () => object }>;
