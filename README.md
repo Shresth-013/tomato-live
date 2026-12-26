@@ -8,7 +8,7 @@ Order dispatch and live rider tracking backend, built for India AI Open, Round 2
 
 ## Highlights
 
-- Load test on the live link: 100 riders, 300 orders, all delivered, zero double assignments, p95 assignment 2.8 s.
+- Load test on the live link: 100 riders, 300 orders, all delivered, zero double assignments, p95 assignment 3 s.
 - Double assignment is prevented by row locks, a partial unique index and a capacity constraint.
 - Race condition tests run against real Postgres and Redis in CI.
 

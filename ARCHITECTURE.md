@@ -121,10 +121,10 @@ The server selects the order after an ownership check. The model calls `get_orde
 | Riders / orders | 100 / 300 over 2 minutes |
 | Delivered | 300 |
 | Double assignments / over capacity | 0 / 0 |
-| Time from READY to accepted, p50 / p95 | 1.7 s / 2.8 s |
+| Time from READY to accepted, p50 / p95 | 1.5–1.6 s / 2.4–2.7 s |
 | Server errors or timeouts | 0 |
 
-Times include the simulated rider polling for offers every 2 s. This is one run, not a sustained load test.
+Times include the simulated rider polling for offers every 2 s. These are two short runs, not a sustained load test.
 
 ## Trade-offs
 
