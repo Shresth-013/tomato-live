@@ -10,21 +10,33 @@ import { askGemini } from "./llm.js";
 
 // reject answers that claim progress the database does not show
 function contradicts(answer: string, status: string) {
-  if (status !== "DELIVERED" && /(has been|was|is) delivered/i.test(answer)) return true;
-  return !["PICKED_UP", "DELIVERED"].includes(status) && /picked up your|out for delivery|on (its|the) way/i.test(answer);
+  if (status !== "DELIVERED" && /(has been|was|is) delivered/i.test(answer))
+    return true;
+  return (
+    !["PICKED_UP", "DELIVERED"].includes(status) &&
+    /picked up your|out for delivery|on (its|the) way/i.test(answer)
+  );
 }
 
 export const supportRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/api/support/ask",
     {
-    config: {
-  rateLimit: { max: 10, timeWindow: "1 minute", hook: "preHandler", keyGenerator: (req) => req.user.sub },
-},
+      config: {
+        rateLimit: {
+          max: 10,
+          timeWindow: "1 minute",
+          hook: "preHandler",
+          keyGenerator: (req) => req.user.sub,
+        },
+      },
       onRequest: requireRole("customer", "admin"),
       schema: {
         security: [{ bearerAuth: [] }],
-        body: z.object({ question: z.string().min(1).max(500), order_id: z.uuid().optional() }),
+        body: z.object({
+          question: z.string().min(1).max(500),
+          order_id: z.uuid().optional(),
+        }),
       },
     },
     async (req) => {
@@ -33,10 +45,12 @@ export const supportRoutes: FastifyPluginAsyncZod = async (app) => {
       const [order] = await db
         .select()
         .from(orders)
-        .where(and(
-          role === "admin" ? undefined : eq(orders.customerId, sub),
-          order_id ? eq(orders.id, order_id) : undefined,
-        ))
+        .where(
+          and(
+            role === "admin" ? undefined : eq(orders.customerId, sub),
+            order_id ? eq(orders.id, order_id) : undefined,
+          ),
+        )
         .orderBy(desc(orders.createdAt))
         .limit(1);
       if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Order not found");
@@ -48,16 +62,33 @@ export const supportRoutes: FastifyPluginAsyncZod = async (app) => {
 
       try {
         answer = await askGemini(question, {
-          get_order_status: { description: "Current status, rider and ETA of the customer's order", run: () => facts.status },
-          get_delay_reason: { description: "Whether the order is late and why", run: () => facts.delay },
+          get_order_status: {
+            description:
+              "Current status, rider and ETA in minutes of the customer's order",
+            run: () => {
+              const { eta_seconds, ...rest } = facts.status;
+              return {
+                ...rest,
+                eta_minutes:
+                  eta_seconds == null ? null : Math.ceil(eta_seconds / 60),
+              };
+            },
+          },
+          get_delay_reason: {
+            description: "Whether the order is late and why",
+            run: () => facts.delay,
+          },
         });
-        if (contradicts(answer, order.status)) throw new Error("Answer contradicts order status");
+        if (contradicts(answer, order.status))
+          throw new Error("Answer contradicts order status");
       } catch (err) {
         req.log.warn({ err }, "support fallback");
         source = "fallback";
         answer =
           `Your order status is ${order.status}. ${facts.delay.explanation}` +
-          (eta == null ? "" : ` Estimated arrival in about ${Math.ceil(eta / 60)} minutes.`);
+          (eta == null
+            ? ""
+            : ` Estimated arrival in about ${Math.ceil(eta / 60)} minutes.`);
       }
 
       return {
