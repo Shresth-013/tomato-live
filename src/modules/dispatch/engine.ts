@@ -1,13 +1,14 @@
-import { and, count, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { offers, orders, restaurants, riders } from "../../db/schema.js";
 import { AppError } from "../../errors.js";
 import { redis } from "../../redis.js";
 import { GEO_KEY } from "../riders/location.js";
 import { preferBatch } from "./batching.js";
+import { radiusKm } from "./surge.js";
 
 export const OFFER_MS = 30_000;
-const RADIUS_KM = 5;
+
 const REOFFER_AFTER_MS = 90_000;
 
 // returns true if a new offer was made
@@ -33,6 +34,10 @@ export async function dispatchOrder(orderId: string) {
       .select()
       .from(restaurants)
       .where(eq(restaurants.userId, order.restaurantId));
+    const [waiting] = await tx
+      .select({ n: count() })
+      .from(orders)
+      .where(and(eq(orders.status, "READY"), isNull(orders.riderId)));
     const nearby = (await redis.call(
       "GEOSEARCH",
       GEO_KEY,
@@ -40,7 +45,7 @@ export async function dispatchOrder(orderId: string) {
       place!.lng,
       place!.lat,
       "BYRADIUS",
-      RADIUS_KM,
+      radiusKm(waiting!.n),
       "km",
       "ASC",
       "COUNT",
