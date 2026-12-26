@@ -46,6 +46,7 @@ export function buildApp() {
   app.register(opsRoutes);
   if (process.env.EVAL_ENABLED === "true") app.register(evalRoutes);
 
+  app.get("/", { schema: { hide: true } }, (_req, reply) => reply.redirect("/docs"));
   app.get("/health", async () => ({ status: "ok", uptime: process.uptime() }));
   app.get("/api/me", { onRequest: requireRole() }, async (req) => ({ id: req.user.sub, role: req.user.role }));
 
