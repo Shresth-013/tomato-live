@@ -18,6 +18,9 @@ export const supportRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/api/support/ask",
     {
+    config: {
+  rateLimit: { max: 10, timeWindow: "1 minute", hook: "preHandler", keyGenerator: (req) => req.user.sub },
+},
       onRequest: requireRole("customer", "admin"),
       schema: {
         security: [{ bearerAuth: [] }],

@@ -38,7 +38,17 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post(
     "/api/auth/login",
-    { schema: { body: loginBody, response: { 200: tokenResponse } } },
+    {
+      config: {
+        rateLimit: {
+          max: 10,
+          timeWindow: "1 minute",
+          hook: "preHandler",
+          keyGenerator: (req) => (req.body as { email: string }).email.toLowerCase(),
+        },
+      },
+      schema: { body: loginBody, response: { 200: tokenResponse } },
+    },
     async (req) => {
       const [found] = await db.select().from(users).where(eq(users.email, req.body.email.toLowerCase()));
 

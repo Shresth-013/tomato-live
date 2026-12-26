@@ -2,7 +2,6 @@ import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
-import { registerErrorHandling } from "./errors.js";
 import { registerAuth, requireRole } from "./modules/auth/guard.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { evalRoutes } from "./modules/eval/routes.js";
@@ -13,6 +12,8 @@ import { dispatchRoutes } from "./modules/dispatch/routes.js";
 import { trackingRoutes } from "./modules/tracking/routes.js";
 import { supportRoutes } from "./modules/support/routes.js";
 import { opsRoutes } from "./modules/support/ops.js";
+import rateLimit from "@fastify/rate-limit";
+import { AppError, registerErrorHandling } from "./errors.js";
 
 export function buildApp() {
   const app = Fastify({ logger: true });
@@ -30,6 +31,11 @@ export function buildApp() {
     transform: jsonSchemaTransform,
   });
   app.register(fastifySwaggerUi, { routePrefix: "/docs" });
+  app.register(rateLimit, {
+  global: false,
+  errorResponseBuilder: (_req, ctx) =>
+    new AppError(429, "RATE_LIMITED", `Too many requests, retry in ${ctx.after}`),
+});
   app.register(authRoutes);
   app.register(orderRoutes);
   app.register(paymentRoutes);
