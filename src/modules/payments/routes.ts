@@ -5,6 +5,7 @@ import { db } from "../../db/client.js";
 import { orders, paymentEvents } from "../../db/schema.js";
 import { AppError } from "../../errors.js";
 import { isValidSignature } from "./signature.js";
+import { publishOrder } from "../tracking/bus.js";
 
 const eventSchema = z.object({
   id: z.string().min(1).max(200),
@@ -59,7 +60,7 @@ export async function paymentRoutes(app: FastifyInstance) {
         })
         .where(eq(orders.id, order.id));
     });
-
+    await publishOrder(event.data.order_id);
     return { received: true };
   });
 }

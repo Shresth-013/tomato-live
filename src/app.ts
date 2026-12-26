@@ -10,6 +10,7 @@ import { orderRoutes } from "./modules/orders/routes.js";
 import { paymentRoutes } from "./modules/payments/routes.js";
 import { riderRoutes } from "./modules/riders/routes.js";
 import { dispatchRoutes } from "./modules/dispatch/routes.js";
+import { trackingRoutes } from "./modules/tracking/routes.js";
 
 
 export function buildApp() {
@@ -33,6 +34,7 @@ export function buildApp() {
   app.register(paymentRoutes);
   app.register(riderRoutes);
   app.register(dispatchRoutes);
+  app.register(trackingRoutes);
   if (process.env.EVAL_ENABLED === "true") app.register(evalRoutes);
 
   app.get("/health", async () => ({ status: "ok", uptime: process.uptime() }));

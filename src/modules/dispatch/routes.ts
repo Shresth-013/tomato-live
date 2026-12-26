@@ -6,6 +6,7 @@ import { offers, orders } from "../../db/schema.js";
 import { AppError } from "../../errors.js";
 import { requireRole } from "../auth/guard.js";
 import { acceptOffer } from "./engine.js";
+import { publishOrder } from "../tracking/bus.js";
 
 const security = [{ bearerAuth: [] }];
 
@@ -42,7 +43,9 @@ export const dispatchRoutes: FastifyPluginAsyncZod = async (app) => {
     { onRequest: requireRole("rider"), schema: { security, params: z.object({ id: z.uuid(), offerId: z.uuid() }) } },
     async (req) => {
       assertSelf(req.params.id, req.user.sub);
-      return acceptOffer(req.params.offerId, req.user.sub);
+      const result = await acceptOffer(req.params.offerId, req.user.sub);
+      await publishOrder(result.order_id);
+      return result;
     },
   );
 };

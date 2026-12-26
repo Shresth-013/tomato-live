@@ -8,6 +8,7 @@ import { requireRole } from "../auth/guard.js";
 import { createOrderBody, createOrderHeaders, orderParams, orderResponse, statusBody } from "./schemas.js";
 import { transitions } from "./state-machine.js";
 import { enqueueDispatch } from "../dispatch/queue.js";
+import { publishOrder } from "../tracking/bus.js";
 
 export function toOrderJson(o: typeof orders.$inferSelect) {
   return {
@@ -130,6 +131,7 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
         return toOrderJson(updated!);
       });
         if (to === "READY") await enqueueDispatch(result.id);
+        await publishOrder(result.id);
       return result;
     },
   );

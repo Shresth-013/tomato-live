@@ -4,7 +4,11 @@ export const GEO_KEY = "riders:geo";
 export const SEEN_KEY = "riders:seen";
 
 export async function saveLocation(riderId: string, lat: number, lng: number) {
-  await redis.multi().geoadd(GEO_KEY, lng, lat, riderId).zadd(SEEN_KEY, Date.now(), riderId).exec();
+  await redis.multi()
+  .geoadd(GEO_KEY, lng, lat, riderId)
+  .zadd(SEEN_KEY, Date.now(), riderId)
+  .publish(`rider:${riderId}`, JSON.stringify({ lat, lng }))
+  .exec();
 }
 
 // atomic, so a ping arriving mid-sweep can't be wiped out
