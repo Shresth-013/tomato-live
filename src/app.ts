@@ -12,7 +12,7 @@ import { riderRoutes } from "./modules/riders/routes.js";
 import { dispatchRoutes } from "./modules/dispatch/routes.js";
 import { trackingRoutes } from "./modules/tracking/routes.js";
 import { supportRoutes } from "./modules/support/routes.js";
-
+import { opsRoutes } from "./modules/support/ops.js";
 
 export function buildApp() {
   const app = Fastify({ logger: true });
@@ -37,6 +37,7 @@ export function buildApp() {
   app.register(dispatchRoutes);
   app.register(trackingRoutes);
   app.register(supportRoutes);
+  app.register(opsRoutes);
   if (process.env.EVAL_ENABLED === "true") app.register(evalRoutes);
 
   app.get("/health", async () => ({ status: "ok", uptime: process.uptime() }));
